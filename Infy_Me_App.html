@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Infy Me</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Pacifico for 'hello' signature style -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            script: ['Pacifico', 'cursive'],
+          },
+          colors: {
+            infyPurple: '#5B2C82',
+            infyMidPurple: '#6B3FA0',
+            infySoftPurple: '#8E68C8',
+            infyLavender: '#B88CE0',
+            infyBgLavender: '#E6DAF5',
+            infyOrange: '#F37021',
+            infyPeach: '#F3B4A4',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Ensure seamless edge-to-edge full-viewport sizing */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: #F5F3F8;
+    }
+
+    /* Hide scrollbars cleanly for horizontal carousels and tabs */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Smooth screen transition */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .screen-enter { animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Bottom sheet slide up animation */
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-enter { animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Fade backdrop */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .backdrop-enter { animation: fadeIn 0.2s ease-out forwards; }
+
+    /* Subtle glass/floating shadow for the bottom pill nav */
+    .nav-pill-shadow {
+      box-shadow: 0 8px 28px rgba(74, 43, 117, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Card soft shadow matching mobile UI */
+    .soft-card-shadow {
+      box-shadow: 0 4px 18px rgba(91, 44, 130, 0.08);
+    }
+  </style>
+</head>
+<body class="bg-[#F5F3F8] m-0 p-0 w-full min-h-[100dvh] overflow-x-hidden font-sans antialiased text-[#2D2A32]">
+
+  <!-- Main Full-Viewport App Container -->
+  <div id="app-shell" class="relative w-full min-h-[100dvh] bg-[#F5F3F8] flex flex-col">
+
+    <!-- Scrollable Screen Viewport -->
+    <main id="screen-container" class="flex-1 w-full overflow-y-auto overflow-x-hidden no-scrollbar relative pb-24">
+      <!-- Screens are injected dynamically here via JavaScript -->
+    </main>
+
+    <!-- Floating Purple Wave Assistant Button (InfyMe Buddy) -->
+    <button
+      id="floating-assistant-btn"
+      onclick="openSheet('buddy')"
+      aria-label="InfyMe Buddy"
+      class="fixed bottom-[90px] right-4 z-30 w-12 h-12 rounded-full bg-gradient-to-br from-[#6B3FA0] to-[#4A1C7C] shadow-lg flex items-center justify-center active:scale-95 transition-transform border-2 border-white/80"
+    >
+      <svg class="w-7 h-7 text-white" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 18C7.5 11 10.5 11 12.5 17C14.5 23 17.5 23 19.5 16C21.5 9 24.5 9 27 16" />
+      </svg>
+    </button>
+
+    <!-- Fixed Bottom Floating White Pill Navigation Bar -->
+    <div id="bottom-nav-wrapper" class="fixed bottom-4 left-0 right-0 w-full px-3 z-30 flex justify-center">
+      <nav class="w-full h-[58px] bg-white/95 backdrop-blur-md rounded-full nav-pill-shadow flex items-center justify-around px-2 border border-white/80">
+        <!-- Menu -->
+        <button onclick="openSheet('menu')" class="p-2.5 rounded-full text-[#4D4A55] hover:bg-purple-50 active:scale-95 transition" aria-label="Menu">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h12"/>
+          </svg>
+        </button>
+
+        <!-- Search -->
+        <button onclick="openSheet('search')" class="p-2.5 rounded-full text-[#4D4A55] hover:bg-purple-50 active:scale-95 transition" aria-label="Search">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+        </button>
+
+        <!-- Home -->
+        <button id="nav-home" onclick="navigateTo('home')" class="p-2.5 rounded-2xl transition active:scale-95" aria-label="Home">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/>
+          </svg>
+        </button>
+
+        <!-- 4-Square Grid / Services -->
+        <button id="nav-services" onclick="navigateTo('services')" class="p-2.5 rounded-2xl text-[#4D4A55] hover:bg-purple-50 transition active:scale-95" aria-label="Services">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+            <rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/>
+            <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/>
+            <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/>
+            <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>
+          </svg>
+        </button>
+
+        <!-- Notifications Bell with Dynamic Unread Dot -->
+        <button onclick="openSheet('notifications')" class="relative p-2.5 rounded-full text-[#4D4A55] hover:bg-purple-50 active:scale-95 transition" aria-label="Notifications">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="notif-dot" class="absolute top-2 right-2.5 w-2.5 h-2.5 rounded-full bg-[#F37021] ring-2 ring-white"></span>
+        </button>
+
+        <!-- Profile -->
+        <button id="nav-profile" onclick="navigateTo('profile')" class="p-2.5 rounded-2xl transition active:scale-95" aria-label="Profile">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Modal / Bottom Sheet Overlay -->
+    <div id="sheet-overlay" class="hidden fixed inset-0 z-50 flex flex-col justify-end items-center w-full">
+      <div onclick="closeSheet()" class="absolute inset-0 bg-[#1B122A]/45 backdrop-blur-[2px] backdrop-enter"></div>
+      <div id="sheet-content" class="relative z-10 w-full bg-white rounded-t-[28px] max-h-[84dvh] flex flex-col shadow-2xl sheet-enter overflow-hidden">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+
+    <!-- Custom In-App Toast Notification -->
+    <div id="toast-box" class="pointer-events-none fixed top-6 left-0 right-0 px-4 z-[60] opacity-0 transition-all duration-300 -translate-y-2 flex justify-center">
+      <div class="bg-[#2D1F44]/95 text-white text-[13px] font-medium px-4 py-2.5 rounded-2xl shadow-xl text-center backdrop-blur-sm border border-white/10">
+        <span id="toast-message">Action completed</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- APPLICATION STATE ---
+    let currentScreen = 'home';       // 'home' | 'services' | 'profile' | 'fullProfile'
+    let currentFullTab = 'official';  // 'dashboard' | 'personal' | 'official' | 'stripes' | 'financial'
+    let chartQuarter = 'Q4';          // 'Q4' | 'Q3'
+    let selectedMonth = null;
+    let seatBooked = true;
+    const bookedSeatCode = 'B4-142';
+    let toastTimer = null;
+    let activeInnovationFilter = 'All';
+    let workAccordionOpen = true;
+    const bookmarkedInnovations = new Set();
+
+    // Innovation Cards Data
+    const innovationItems = [
+      {
+        id: 'inv1',
+        tag: 'BTN',
+        category: 'BTN',
+        ratings: '2 Ratings',
+        score: '4.0',
+        title: 'Copilot-Powered Address Validation Agent',
+        desc: 'Automatically verifies, standardizes, and enriches global customer addresses in real time using AI agents.'
+      },
+      {
+        id: 'inv2',
+        tag: 'ICETS',
+        category: 'ICETS Emerging Tech',
+        ratings: '6 Ratings',
+        score: '4.5',
+        title: 'Large-Scale GenAI Document Summarizer',
+        desc: 'Extracts executive summaries, key risks, and action items from multi-hundred-page enterprise PDFs.'
+      },
+      {
+        id: 'inv3',
+        tag: 'IIN',
+        category: 'IIN Startup Partners',
+        ratings: '4 Ratings',
+        score: '4.2',
+        title: 'Automated Supply Chain Forecasting',
+        desc: 'Predicts inventory bottlenecks and recommends optimal re-routing across regional fulfillment centers.'
+      }
+    ];
+
+    // Working Days Data
+    const chartData = {
+      Q4: [
+        { label: 'OCT', wfo: 10, wfh: 12 },
+        { label: 'NOV', wfo: 10, wfh: 11 },
+        { label: 'DEC', wfo: 5, wfh: 5 }
+      ],
+      Q3: [
+        { label: 'JUL', wfo: 11, wfh: 11 },
+        { label: 'AUG', wfo: 9, wfh: 12 },
+        { label: 'SEP', wfo: 12, wfh: 9 }
+      ]
+    };
+
+    // Buddy Chat History
+    const buddyMessages = [
+      { from: 'bot', text: 'Hi Harshit! I am InfyMe Buddy. Tap a quick prompt below or ask about your work week.' }
+    ];
+
+    // Notifications State
+    const notifications = [
+      { id: 1, title: 'Hybrid Attendance Reminder', desc: 'You have completed 5 of 10 WFO days for December at Noida SEZ.', time: '2h ago', read: false },
+      { id: 2, title: 'Learning Course Due', desc: 'InfoSec Annual Refresher is due in 5 days on Lex.', time: '5h ago', read: false },
+      { id: 3, title: 'Seat Booking Confirmed', desc: 'Seat B4-142 is reserved for you at Noida SEZ, Building B.', time: '1d ago', read: false }
+    ];
+
+    // Editable Personal Information State
+    const personalInfo = {
+      employeeName: 'Harshit Jain',
+      gender: 'MALE',
+      dob: '27 Mar 2004',
+      maritalStatus: 'Single',
+      placeOfBirth: '',
+      nationality: 'Indian',
+      primaryCitizenship: 'Indian',
+      citizenship2: '',
+      domicile: '',
+      disability: 'Not Disabled'
+    };
+
+    // --- NAVIGATION HELPERS ---
+    function navigateTo(screen, tab = null) {
+      closeSheet();
+      currentScreen = screen;
+      if (tab) currentFullTab = tab;
+      renderScreen();
+      updateChrome();
+      const sc = document.getElementById('screen-container');
+      if (sc) sc.scrollTop = 0;
+    }
+
+    function switchFullProfileTab(tab) {
+      currentFullTab = tab;
+      renderScreen();
+    }
+
+    // --- TOAST ---
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-message');
+      if (!box || !text) return;
+      text.textContent = msg;
+      box.classList.remove('opacity-0', '-translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', '-translate-y-2');
+      }, 2300);
+    }
+
+    // --- CHROME & NAVIGATION STATE ---
+    function updateChrome() {
+      const bottomNav = document.getElementById('bottom-nav-wrapper');
+      const assistantBtn = document.getElementById('floating-assistant-btn');
+      const navHome = document.getElementById('nav-home');
+      const navServices = document.getElementById('nav-services');
+      const navProfile = document.getElementById('nav-profile');
+      const notifDot = document.getElementById('notif-dot');
+
+      if (notifDot) {
+        const hasUnread = notifications.some(n => !n.read);
+        notifDot.style.display = hasUnread ? 'block' : 'none';
+      }
+
+      if (bottomNav && assistantBtn) {
+        if (currentScreen === 'fullProfile') {
+          bottomNav.classList.add('hidden');
+          assistantBtn.classList.add('hidden');
+        } else {
+          bottomNav.classList.remove('hidden');
+          assistantBtn.classList.remove('hidden');
+        }
+      }
+
+      const activeClass = 'p-2.5 rounded-2xl bg-[#EAE0F8] text-[#6B3FA0] transition active:scale-95';
+      const inactiveClass = 'p-2.5 rounded-full text-[#4D4A55] hover:bg-purple-50 transition active:scale-95';
+
+      if (navHome) navHome.className = currentScreen === 'home' ? activeClass : inactiveClass;
+      if (navServices) navServices.className = currentScreen === 'services' ? activeClass : inactiveClass;
+      if (navProfile) navProfile.className = currentScreen === 'profile' ? activeClass : inactiveClass;
+    }
+
+    // --- INTERACTION HELPERS ---
+    function setInnovationFilter(filter) {
+      activeInnovationFilter = filter;
+      renderScreen();
+    }
+
+    function toggleInnovationBookmark(id) {
+      if (bookmarkedInnovations.has(id)) {
+        bookmarkedInnovations.delete(id);
+        showToast('Removed from saved innovations');
+      } else {
+        bookmarkedInnovations.add(id);
+        showToast('Saved to your bookmarks');
+      }
+      renderScreen();
+    }
+
+    function toggleWorkAccordion() {
+      workAccordionOpen = !workAccordionOpen;
+      renderScreen();
+    }
+
+    function toggleQuarter() {
+      chartQuarter = chartQuarter === 'Q4' ? 'Q3' : 'Q4';
+      selectedMonth = null;
+      renderScreen();
+      showToast('Showing ' + chartQuarter + ' working days status');
+    }
+
+    function selectMonth(label) {
+      selectedMonth = selectedMonth === label ? null : label;
+      renderScreen();
+    }
+
+    // --- SCREEN 1: HOME ---
+    function getHomeHTML() {
+      const months = chartData[chartQuarter];
+      const activeMonthObj = months.find(m => m.label === selectedMonth);
+
+      return `
+        <div class="screen-enter min-h-full bg-[#F2EEF8]">
+          <!-- Top Peach-to-Lavender Wavy Header -->
+          <div class="relative bg-gradient-to-b from-[#EDE4F8] via-[#EBE0F7] to-[#EDE5F8] pt-6 pb-6 px-5 overflow-hidden">
+            <div class="absolute -top-6 -left-10 w-[75%] h-14 bg-gradient-to-r from-[#E99792] via-[#F2B29C] to-[#E6B8D6] rounded-full opacity-85 blur-[1px]"></div>
+            <div class="absolute -top-8 -right-12 w-48 h-48 bg-[#C6A8E8] rounded-full opacity-55"></div>
+
+            <!-- hello HYBRID Row -->
+            <div class="relative z-10 flex items-center justify-between mt-2 mb-5">
+              <div class="flex items-baseline gap-1.5">
+                <span class="font-script text-[22px] text-[#6B3FA0] tracking-wide">hello</span>
+                <span class="font-bold text-[19px] text-[#5B2C82] tracking-wide">HYBRID</span>
+              </div>
+              <button onclick="openSheet('hybridPolicy')" class="text-[15px] font-semibold text-[#6B3FA0] hover:opacity-80 active:scale-95 transition">
+                Know more
+              </button>
+            </div>
+
+            <!-- White Rounded Card: Your Working Days Status -->
+            <div class="relative z-10 bg-white/95 rounded-[22px] p-4 soft-card-shadow border border-white">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-[14px] font-semibold text-[#6B4A99]">Your Working Days Status</h2>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#F2ECF9] text-[#6B3FA0]">${chartQuarter}</span>
+              </div>
+
+              ${activeMonthObj ? `
+                <div class="mb-2 px-3 py-1.5 rounded-xl bg-[#F5F0FC] text-[11.5px] font-medium text-[#5B2C82] flex items-center justify-between">
+                  <span><strong>${activeMonthObj.label}:</strong> ${activeMonthObj.wfo} WFO &bull; ${activeMonthObj.wfh} WFH</span>
+                  <span class="text-[#F37021] font-semibold">${activeMonthObj.wfo + activeMonthObj.wfh} days</span>
+                </div>
+              ` : ''}
+
+              <div class="flex items-end justify-between gap-2">
+                <!-- Interactive Bar Chart -->
+                <div class="flex-1 flex items-end justify-around border-b border-[#D9D4E2] pb-2 pt-3 h-[112px] relative">
+                  ${months.map(m => {
+                    const isSel = selectedMonth === m.label;
+                    const wfoH = Math.round((m.wfo / 12) * 62);
+                    const wfhH = Math.round((m.wfh / 12) * 62);
+                    return `
+                      <button onclick="selectMonth('${m.label}')" class="flex flex-col items-center gap-1 px-2 py-1 rounded-xl transition ${isSel ? 'bg-[#F3ECFC]' : 'hover:bg-purple-50/60'} active:scale-95">
+                        <div class="flex items-end gap-2">
+                          <div class="flex flex-col items-center">
+                            <span class="text-[10px] font-semibold text-[#5A5463] mb-1">${m.wfo}</span>
+                            <div class="w-4 bg-[#6A35A5] rounded-t-[2px] transition-all" style="height: ${wfoH}px;"></div>
+                          </div>
+                          <div class="flex flex-col items-center">
+                            <span class="text-[10px] font-semibold text-[#5A5463] mb-1">${m.wfh}</span>
+                            <div class="w-4 bg-[#F37021] rounded-t-[2px] transition-all" style="height: ${wfhH}px;"></div>
+                          </div>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Right Legend & Q3/Q4 Toggle Chevron -->
+                <div class="flex flex-col justify-between h-[112px] pl-3 pb-1 shrink-0">
+                  <div class="space-y-2.5 pt-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-3 h-3 rounded-[2px] bg-[#6A35A5] inline-block"></span>
+                      <span class="text-[12px] font-medium text-[#4A4652]">WFO</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="w-3 h-3 rounded-[2px] bg-[#F37021] inline-block"></span>
+                      <span class="text-[12px] font-medium text-[#4A4652]">WFH</span>
+                    </div>
+                  </div>
+                  <button onclick="toggleQuarter()" title="Switch quarter" class="w-7 h-7 rounded-full bg-white shadow-md border border-gray-100 flex items-center justify-center text-[#5A5463] self-end hover:bg-purple-50 active:scale-95 transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- X-Axis Month Labels -->
+              <div class="flex items-center justify-around pr-[68px] pt-2 text-[11px] font-medium text-[#6B6673]">
+                ${months.map(m => `<span class="${selectedMonth === m.label ? 'text-[#6B3FA0] font-bold' : ''}">${m.label}</span>`).join('')}
+              </div>
+            </div>
+
+            <!-- Quick Actions Row: Book/View Seat & Safety Hub -->
+            <div class="relative z-10 flex items-center justify-between gap-3 mt-5 px-1">
+              <button onclick="openSheet('seat')" class="flex items-center gap-2.5 flex-1 py-1.5 active:scale-95 transition">
+                <div class="w-10 h-10 rounded-full bg-[#ECE3F9] flex items-center justify-center text-[#6B3FA0] shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="3" width="10" height="18" rx="1"/>
+                    <path d="M8 7h2M8 11h2M8 15h2"/>
+                    <circle cx="18" cy="14" r="3"/>
+                    <path d="M18 17v4"/>
+                  </svg>
+                </div>
+                <span class="text-[14px] font-semibold text-[#2E2A35] text-left">Book/View Seat</span>
+              </button>
+
+              <button onclick="openSheet('safety')" class="flex items-center gap-2.5 flex-1 py-1.5 active:scale-95 transition">
+                <div class="w-10 h-10 rounded-full bg-[#ECE3F9] flex items-center justify-center text-[#6B3FA0] shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                  </svg>
+                </div>
+                <span class="text-[14px] font-semibold text-[#2E2A35] text-left">Safety Hub</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Lavender/Purple Wave Section: Infosys Subsidiaries -->
+          <div class="relative bg-[#CEB3EC] pt-6 pb-8 overflow-hidden">
+            <div class="absolute -bottom-12 -left-10 w-44 h-44 bg-[#9B6ED2] rounded-full opacity-55"></div>
+            <div class="absolute -top-10 -right-12 w-48 h-48 bg-[#A374D6] rounded-full opacity-50"></div>
+
+            <h2 class="relative z-10 text-[18px] font-bold text-[#2D2A32] px-5 mb-4">Infosys Subsidiaries</h2>
+
+            <div class="relative z-10 flex gap-4 overflow-x-auto no-scrollbar px-5 pb-2">
+              <!-- Card 1: WONGDOODY -->
+              <div onclick="openSheet('subsidiary', 'wongdoody')" class="min-w-[265px] max-w-[265px] bg-white rounded-[20px] overflow-hidden soft-card-shadow shrink-0 cursor-pointer active:scale-[0.98] transition">
+                <div class="h-[88px] bg-gradient-to-r from-[#0B2D71] via-[#0B5AA2] to-[#0A7A68] flex flex-col items-center justify-center px-4">
+                  <span class="text-white text-[24px] tracking-[0.14em] font-light">WONGDOODY</span>
+                  <span class="text-white/85 text-[10px] italic self-end pr-2 -mt-0.5">An Infosys company</span>
+                </div>
+                <div class="p-4">
+                  <p class="text-[12.5px] leading-[1.45] text-[#3F3B46] font-medium">
+                    We are a creative technology company that dreams big and finds creative moments in everything we do.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Card 2: Kaleidoscope Innovation -->
+              <div onclick="openSheet('subsidiary', 'kaleidoscope')" class="min-w-[250px] max-w-[250px] bg-white rounded-[20px] overflow-hidden soft-card-shadow shrink-0 cursor-pointer active:scale-[0.98] transition">
+                <div class="h-[88px] bg-gradient-to-r from-[#F9F9FB] to-[#FFFFFF] border-b border-gray-100 flex items-center justify-center px-5 gap-3">
+                  <svg class="w-10 h-10 text-[#D93829] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m8 4 8 8-8 8"/>
+                  </svg>
+                  <div class="flex flex-col leading-tight">
+                    <span class="text-[18px] font-bold text-[#333138]">Kaleidoscope</span>
+                    <span class="text-[16px] font-semibold text-[#4A4750]">Innovation</span>
+                    <span class="text-[10px] text-[#66636C]">an Infosys company</span>
+                  </div>
+                </div>
+                <div class="p-4">
+                  <p class="text-[12.5px] leading-[1.45] text-[#3F3B46] font-medium">
+                    Research, Design, and Engineering for the Consumer, Industrial &amp; MedTech space.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- White Section: Your most-used services -->
+          <div class="bg-[#F4F2F8] px-5 pt-6 pb-8">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-[18px] font-bold text-[#2D2A32]">Your most-used services</h2>
+              <button onclick="openSheet('apps')" class="text-[14px] font-semibold text-[#6B3FA0] active:scale-95 transition">Manage</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3.5">
+              <button onclick="navigateTo('fullProfile', 'financial')" class="bg-[#EBE8F2] hover:bg-[#E4DFF0] rounded-[18px] h-[86px] flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95 transition">
+                <svg class="w-8 h-8 text-[#5B2C82]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 18V7m0 0-3 3m3-3 3 3"/>
+                  <path d="M11 18V5m0 0-3 3m3-3 3 3"/>
+                  <path d="M17.5 11.5c-1.5 0-2.5.7-2.5 1.8s1 1.7 2.5 2 2.5.9 2.5 2-1 1.9-2.5 1.9M17.5 10v1.5M17.5 19.2V20.5"/>
+                </svg>
+                <span class="text-[10.5px] font-medium text-[#4A4652]">Payslip</span>
+              </button>
+
+              <button onclick="showToast('IHD Portal: 0 open tickets')" class="bg-[#EBE8F2] hover:bg-[#E4DFF0] rounded-[18px] h-[86px] flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95 transition">
+                <svg class="w-8 h-8 text-[#5B2C82]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="8.5"/>
+                  <circle cx="12" cy="10.5" r="2.2"/>
+                  <path d="M8.5 16.5c.7-1.8 2-2.7 3.5-2.7s2.8.9 3.5 2.7"/>
+                  <path d="M18.5 17.5l1.5 1.5 2.5-2.5" stroke-width="1.8"/>
+                </svg>
+                <span class="text-[10.5px] font-medium text-[#4A4652]">Helpdesk</span>
+              </button>
+
+              <button onclick="openSheet('swipe')" class="bg-[#EBE8F2] hover:bg-[#E4DFF0] rounded-[18px] h-[86px] flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95 transition">
+                <svg class="w-8 h-8 text-[#5B2C82]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 4h11v16l-2.5-1.5L11 20l-2.5-1.5L6 20l-1-.6V4z"/>
+                  <path d="M10.5 8.5c-1.1 0-1.8.5-1.8 1.3s.7 1.2 1.8 1.4 1.8.6 1.8 1.4-.7 1.3-1.8 1.3M10.5 7.2v1.3M10.5 13.9v1.3"/>
+                  <path d="M17.5 14.5H21m0 0-2-2m2 2-2 2"/>
+                </svg>
+                <span class="text-[10.5px] font-medium text-[#4A4652]">Attendance</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Learning and Career -->
+          <div class="bg-[#F4F2F8] pt-2 pb-7">
+            <div class="px-5 flex items-center justify-between mb-1">
+              <h2 class="text-[18px] font-bold text-[#2D2A32]">Learning and Career</h2>
+              <button onclick="openSheet('career')" class="text-[14px] font-semibold text-[#6B3FA0] active:scale-95 transition">See All</button>
+            </div>
+            <p class="px-5 text-[12px] text-[#6F6A78] mb-4">Opportunities recommended for you based on skills and interests</p>
+
+            <div class="flex gap-3.5 overflow-x-auto no-scrollbar px-5 pb-1">
+              <!-- Card 1: Sage Green -->
+              <div onclick="openSheet('career')" class="min-w-[278px] max-w-[278px] rounded-[20px] p-4 bg-gradient-to-br from-[#E8F0E4] to-[#D7E3D4] soft-card-shadow flex items-center justify-between gap-2 shrink-0 cursor-pointer active:scale-[0.98] transition relative overflow-hidden">
+                <div class="flex flex-col justify-between h-[132px] z-10 pr-2">
+                  <div>
+                    <h3 class="text-[14.5px] font-semibold text-[#2B332A] leading-snug">Now is the time to become an expert in your skills!</h3>
+                    <p class="text-[11.5px] text-[#556153] mt-1.5">Increase Proficiency</p>
+                  </div>
+                  <span class="text-[13.5px] font-semibold text-[#6B3FA0]">Career Card</span>
+                </div>
+                <div class="w-[74px] h-[112px] shrink-0 flex items-end justify-center relative z-10">
+                  <svg class="w-16 h-24" viewBox="0 0 64 96" fill="none">
+                    <circle cx="32" cy="20" r="11" fill="#4A5568"/>
+                    <circle cx="32" cy="21" r="8.5" fill="#F6D5C0"/>
+                    <rect x="24" y="18" width="6" height="4" rx="1" stroke="#2D3748" stroke-width="1.3"/>
+                    <rect x="34" y="18" width="6" height="4" rx="1" stroke="#2D3748" stroke-width="1.3"/>
+                    <path d="M16 92V48c0-9 7-15 16-15s16 6 16 15v44" fill="#718096"/>
+                    <path d="M25 36l7 16 7-16" fill="#F7E6EE"/>
+                    <rect x="27" y="54" width="10" height="16" rx="2" fill="#2D3748"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Card 2: Soft Lavender -->
+              <div onclick="showToast('Skill Up: 3 recommended Lex certifications')" class="min-w-[260px] max-w-[260px] rounded-[20px] p-4 bg-gradient-to-br from-[#EEE8F8] to-[#E2D9F3] soft-card-shadow flex flex-col justify-between h-[164px] shrink-0 cursor-pointer active:scale-[0.98] transition">
+                <div>
+                  <h3 class="text-[14.5px] font-semibold text-[#332B45] leading-snug">Power up your journey with certifications!</h3>
+                  <p class="text-[11.5px] text-[#645A78] mt-1.5">Bag the Top Skills</p>
+                </div>
+                <span class="text-[13.5px] font-semibold text-[#6B3FA0]">Skill Up</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Discover innovation -->
+          <div class="relative bg-gradient-to-b from-[#DCD2F3] to-[#E8E1F8] pt-6 pb-8 overflow-hidden">
+            <div class="absolute -top-10 -right-12 w-44 h-44 bg-[#C2ADEB] rounded-full opacity-55"></div>
+            <div class="absolute -bottom-10 -left-10 w-36 h-36 bg-[#B99EE6] rounded-full opacity-50"></div>
+
+            <div class="relative z-10 px-5 flex items-center justify-between mb-3">
+              <h2 class="text-[18px] font-bold text-[#2D2A32]">Discover innovation</h2>
+              <button onclick="showToast('Viewing all innovation showcases')" class="text-[14px] font-semibold text-[#6B3FA0] active:scale-95 transition">See All</button>
+            </div>
+
+            <!-- Interactive Filter Pills -->
+            <div class="relative z-10 flex gap-2 overflow-x-auto no-scrollbar px-5 mb-4">
+              ${['All', 'BTN', 'ICETS Emerging Tech', 'IIN Startup Partners'].map(pill => {
+                const isAct = activeInnovationFilter === pill;
+                return `
+                  <button onclick="setInnovationFilter('${pill}')" class="px-3.5 py-1.5 rounded-full text-[12px] font-medium whitespace-nowrap transition active:scale-95 ${
+                    isAct
+                      ? 'bg-white text-[#6B3FA0] shadow-sm font-semibold'
+                      : 'bg-white/45 text-[#4A4652] border border-[#C6B6E8]'
+                  }">
+                    ${pill}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Horizontal Scrollable Innovation Cards -->
+            <div class="relative z-10 flex gap-3.5 overflow-x-auto no-scrollbar px-5 pb-1">
+              ${innovationItems
+                .filter(i => activeInnovationFilter === 'All' || i.category === activeInnovationFilter)
+                .map(item => {
+                  const isSaved = bookmarkedInnovations.has(item.id);
+                  return `
+                    <div class="min-w-[278px] max-w-[278px] bg-white rounded-[20px] p-4 soft-card-shadow shrink-0 flex flex-col justify-between">
+                      <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                          <span class="text-[11.5px] font-medium text-[#6F6A78]">${item.tag}</span>
+                          <div class="flex items-center gap-2">
+                            <span class="text-[11px] text-[#6F6A78]">${item.ratings}</span>
+                            <span class="text-[11.5px] font-semibold text-[#3B3644] flex items-center gap-0.5">${item.score} <span class="text-[#F37021]">&#9733;</span></span>
+                            <span class="w-7 h-7 rounded-lg bg-[#6B3FA0] text-white flex items-center justify-center shadow-sm">
+                              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m3 11 18-5v12L3 13v-2z"/>
+                                <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
+                              </svg>
+                            </span>
+                          </div>
+                        </div>
+                        <h3 class="text-[15px] font-semibold text-[#2D2A32] leading-snug mb-5">${item.title}</h3>
+                      </div>
+
+                      <div class="pt-3 border-t border-gray-100 flex items-center justify-between">
+                        <button onclick="openSheet('innovation', '${item.id}')" class="text-[13px] font-semibold text-[#6B3FA0] hover:underline active:scale-95 transition">
+                          Show Key Details
+                        </button>
+                        <div class="flex items-center gap-2.5 text-[#6F6A78]">
+                          <button onclick="toggleInnovationBookmark('${item.id}')" class="p-1 active:scale-90 transition ${isSaved ? 'text-[#6B3FA0]' : ''}" aria-label="Bookmark">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+                              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                            </svg>
+                          </button>
+                          <button onclick="showToast('More options for ${item.tag}')" class="p-1 active:scale-90 transition" aria-label="More options">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                              <circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/>
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+            </div>
+          </div>
+
+          <!-- Stories picked just for you -->
+          <div class="bg-white px-0 pt-6 pb-8">
+            <div class="px-5 flex items-center justify-between mb-1">
+              <h2 class="text-[18px] font-bold text-[#2D2A32]">Stories picked just for you</h2>
+              <button onclick="showToast('Opening Infosys Stories feed')" class="text-[14px] font-semibold text-[#6B3FA0] active:scale-95 transition">See All</button>
+            </div>
+            <p class="px-5 text-[11.5px] text-[#6F6A78]">Based on your interests, reading history and a lot more</p>
+            <button onclick="showToast('Stories are personalized using your role & unit')" class="px-5 mt-1 mb-4 text-[11.5px] font-semibold text-[#6B3FA0] underline inline-block">How this works</button>
+
+            <div class="flex gap-3.5 overflow-x-auto no-scrollbar px-5 pb-2">
+              <div onclick="showToast('Opening story: AI-First Enterprise')" class="min-w-[205px] max-w-[205px] rounded-[18px] overflow-hidden border border-gray-100 shadow-sm shrink-0 cursor-pointer active:scale-[0.98] transition bg-white">
+                <div class="h-[88px] bg-gradient-to-br from-[#F6F2F3] to-[#EBE6E8] relative overflow-hidden flex items-center justify-center">
+                  <div class="w-16 h-16 rounded-full bg-[#D63638] opacity-90 -ml-6 -mb-8"></div>
+                  <div class="w-16 h-16 rounded-full bg-[#E6494B] opacity-85 -ml-2 -mb-10"></div>
+                  <span class="absolute top-2.5 right-3 text-[10px] font-semibold text-[#6E676B]">Lex Digest</span>
+                </div>
+                <div class="p-3">
+                  <p class="text-[12.5px] font-semibold text-[#2D2A32] leading-snug">Scaling AI-First Delivery Across Global Units</p>
+                </div>
+              </div>
+
+              <div onclick="showToast('Opening story: Infosys Topaz Highlights')" class="min-w-[205px] max-w-[205px] rounded-[18px] overflow-hidden border border-gray-100 shadow-sm shrink-0 cursor-pointer active:scale-[0.98] transition bg-white">
+                <div class="h-[88px] bg-gradient-to-r from-[#0E1E5B] via-[#1B3A8C] to-[#2B57B8] p-3 flex flex-col justify-between">
+                  <span class="text-white font-bold text-[14px] tracking-tight">Infosys</span>
+                  <span class="text-white/85 text-[10px] font-medium">Topaz &bull; Cloud &amp; AI</span>
+                </div>
+                <div class="p-3">
+                  <p class="text-[12.5px] font-semibold text-[#2D2A32] leading-snug">Q3 Highlights: New GenAI Accelerators Launched</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- SCREEN 2: SERVICES ---
+    function getServicesHTML() {
+      const mostUsed = [
+        { name: 'IERMS', icon: `<circle cx="12" cy="12" r="8"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 16c.6-1.8 1.9-2.6 3.5-2.6s2.9.8 3.5 2.6"/>` },
+        { name: 'Manage Sales', icon: `<path d="M6 18V7m0 0-2.5 2.5M6 7l2.5 2.5"/><path d="M12 18V5m0 0-2.5 2.5M12 5l2.5 2.5"/><path d="M17.5 11.5c-1.2 0-2 .6-2 1.5s.8 1.4 2 1.6 2 .7 2 1.6-.8 1.5-2 1.5"/>` },
+        { name: 'Claims', icon: `<path d="M6 4h9v16l-2-1.4-2 1.4-2-1.4L7 20l-1-.7V4z"/><path d="M10.5 8.5v5M9 10h3"/>` },
+        { name: '4Cast360.ai', icon: `<circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/><path d="M11 8v6M9.5 10.2h3"/>` },
+        { name: 'Talent Dashboard', icon: `<circle cx="12" cy="12" r="8"/><path d="M12 4v8l5.5 3.5"/>` },
+        { name: 'Certifications (Q-Cert)', icon: `<rect x="4" y="6" width="16" height="12" rx="2"/><path d="m8.5 12 2 2 4-4"/>` },
+        { name: 'Be The Navigator', icon: `<circle cx="12" cy="12" r="8"/><path d="m15 9-2 6-6 2 2-6 6-2z"/>` },
+        { name: 'Payslip', icon: `<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/>` },
+      ];
+
+      const workItems = [
+        { name: '4Cast360.ai', action: "showToast('Opening 4Cast360.ai')", icon: `<circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/><path d="M11 8.5v5"/>` },
+        { name: 'Account 360', action: "showToast('Opening Account 360')", icon: `<circle cx="12" cy="12" r="7.5"/><path d="m9 12 2 2 4-4"/>` },
+        { name: 'Account Directory', action: "showToast('Opening Account Directory')", icon: `<rect x="5" y="4" width="14" height="16" rx="2"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 16c.6-1.5 1.9-2.2 3.5-2.2s2.9.7 3.5 2.2"/>` },
+        { name: 'Account Insights', action: "showToast('Opening Account Insights')", icon: `<circle cx="12" cy="9" r="3"/><path d="M6 19c0-2.5 2.7-4 6-4s6 1.5 6 4"/>` },
+        { name: 'My Approvals', action: "showToast('My Approvals: 2 pending requests')", icon: `<rect x="4" y="5" width="16" height="14" rx="2"/><path d="m9 12 2 2 4-4"/>` },
+        { name: 'My Time', action: "openSheet('swipe')", icon: `<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3.5 2"/>` },
+        { name: 'Book Seat', action: "openSheet('seat')", icon: `<rect x="5" y="4" width="9" height="16" rx="1"/><circle cx="17.5" cy="13.5" r="2.5"/><path d="M17.5 16v4"/>` },
+        { name: 'InfyMe Buddy', action: "openSheet('buddy')", icon: `<path d="M4 14c2-6 5-6 7 0s5 6 7-1"/>` },
+      ];
+
+      return `
+        <div class="screen-enter min-h-full bg-[#F4F2F8] flex flex-col">
+          <!-- Wavy Lavender Header -->
+          <div class="relative bg-[#CEB3EC] pt-6 pb-5 px-5 overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-44 h-44 bg-[#A374D6] rounded-full opacity-55"></div>
+            <div class="absolute -bottom-8 -left-10 w-36 h-36 bg-[#9D6ED3] rounded-full opacity-50"></div>
+
+            <div class="relative z-10 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <button onclick="navigateTo('home')" class="p-1.5 -ml-1.5 rounded-full hover:bg-white/25 text-[#2E2A35] transition active:scale-95" aria-label="Back to Home">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5m0 0 7 7m-7-7 7-7"/>
+                  </svg>
+                </button>
+                <h1 class="text-[17px] font-semibold text-[#2E2A35]">Services</h1>
+              </div>
+              <button onclick="openSheet('search')" class="p-1.5 rounded-full hover:bg-white/25 text-[#2E2A35] transition active:scale-95" aria-label="Search Services">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="m20 20-3.5-3.5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Your most-used services (2-row horizontal scroll grid) -->
+          <div class="px-5 pt-6 pb-5">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-[18px] font-bold text-[#2D2A32]">Your most-used services</h2>
+              <button onclick="openSheet('apps')" class="text-[14px] font-semibold text-[#6B3FA0] active:scale-95 transition">Manage</button>
+            </div>
+
+            <div class="overflow-x-auto no-scrollbar -mx-5 px-5">
+              <div class="grid grid-rows-2 grid-flow-col gap-3 w-max pb-1">
+                ${mostUsed.map(s => `
+                  <button onclick="showToast('Opening ${s.name}')" class="w-[106px] h-[98px] bg-white rounded-[18px] p-2.5 flex flex-col items-center justify-center gap-2 shadow-sm border border-[#EAE5F2] active:scale-95 transition">
+                    <svg class="w-7 h-7 text-[#5B2C82]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      ${s.icon}
+                    </svg>
+                    <span class="text-[11px] font-medium text-[#3F3B46] text-center leading-tight">${s.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="h-2 bg-[#ECE8F3] w-full"></div>
+
+          <!-- Collapsible Work Accordion -->
+          <div class="px-5 pt-5 pb-28">
+            <button onclick="toggleWorkAccordion()" class="w-full flex items-center justify-between py-2 active:scale-[0.99] transition">
+              <h2 class="text-[17px] font-semibold text-[#2D2A32]">Work</h2>
+              <svg class="w-5 h-5 text-[#5A5563] transition-transform duration-200 ${workAccordionOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </button>
+
+            ${workAccordionOpen ? `
+              <div class="grid grid-cols-4 gap-x-2 gap-y-5 mt-4">
+                ${workItems.map(w => `
+                  <button onclick="${w.action}" class="flex flex-col items-center gap-2 active:scale-95 transition">
+                    <div class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-[#EAE5F2] flex items-center justify-center text-[#6B3FA0]">
+                      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        ${w.icon}
+                      </svg>
+                    </div>
+                    <span class="text-[11px] font-medium text-[#4A4652] text-center leading-tight">${w.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- SCREEN 3: PROFILE SUMMARY ---
+    function getProfileHTML() {
+      return `
+        <div class="screen-enter min-h-full bg-[#C7A9E6] flex flex-col">
+          <!-- Lavender Header -->
+          <div class="relative pt-6 pb-6 px-5 overflow-hidden">
+            <div class="absolute -top-10 -right-12 w-48 h-48 bg-[#9D6ED3] rounded-full opacity-55"></div>
+            <div class="absolute -bottom-8 -left-10 w-36 h-36 bg-[#A77CE0] rounded-full opacity-45"></div>
+
+            <div class="relative z-10 flex items-center gap-3 mb-5">
+              <button onclick="navigateTo('home')" class="p-1.5 -ml-1.5 rounded-full hover:bg-white/25 text-[#2E2A35] transition active:scale-95" aria-label="Back to Home">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 12H5m0 0 7 7m-7-7 7-7"/>
+                </svg>
+              </button>
+              <h1 class="text-[16px] font-semibold text-[#2E2A35]">Profile</h1>
+            </div>
+
+            <div class="relative z-10 flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-[18px] font-bold text-[#2D2A32]">Harshit Jain</h2>
+                <p class="text-[13.5px] text-[#4E465B] mt-0.5">Systems Engineer, ILNOIDASEZU1</p>
+                <button onclick="navigateTo('fullProfile', 'official')" class="mt-3 text-[14px] font-semibold text-[#6B3FA0] hover:underline active:scale-95 transition">
+                  Show Full Profile
+                </button>
+              </div>
+              <button onclick="openSheet('badge')" aria-label="Open ID Badge" class="w-[74px] h-[74px] rounded-full bg-[#DFCCF2]/90 border-2 border-white/60 flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition">
+                <svg class="w-10 h-10 text-[#6B3FA0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8.5" r="3.5"/>
+                  <path d="M6 19c0-2.8 2.7-5 6-5s6 2.2 6 5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- White Bottom Sheet Content -->
+          <div class="flex-1 bg-[#F4F2F8] rounded-t-[26px] px-5 pt-3 pb-28">
+            <div class="w-12 h-1.5 bg-[#B8B2C2] rounded-full mx-auto mb-6"></div>
+
+            <!-- Attendance -->
+            <section class="mb-6">
+              <h3 class="text-[19px] font-semibold text-[#2D2A32] mb-2">Attendance</h3>
+              <p class="text-[14px] text-[#4E4958] mb-2.5">Average working hours for Q3 9:21 Hrs</p>
+              <button onclick="openSheet('swipe')" class="text-[14px] font-semibold text-[#6B3FA0] active:scale-95 transition">View Swipe Record</button>
+            </section>
+
+            <!-- Career card -->
+            <section class="mb-6">
+              <h3 class="text-[19px] font-semibold text-[#2D2A32] mb-2">Career card</h3>
+              <p class="text-[14px] text-[#4E4958] leading-relaxed mb-2.5">Don't miss opportunities! Update your skills in career card now.</p>
+              <button onclick="openSheet('career')" class="text-[14px] font-semibold text-[#6B3FA0] active:scale-95 transition">Update Now</button>
+            </section>
+
+            <!-- Allocated Projects -->
+            <section class="mb-6">
+              <h3 class="text-[19px] font-semibold text-[#2D2A32] mb-2">Allocated Projects</h3>
+              <p class="text-[14px] text-[#4E4958] leading-relaxed mb-2.5">Allocated 100.00% to BB655SAC from 15 Jul 2026 to 31 Dec 2026</p>
+              <button onclick="openSheet('project')" class="text-[14px] font-semibold text-[#6B3FA0] active:scale-95 transition">More details</button>
+            </section>
+
+            <!-- Information Security Card -->
+            <button onclick="showToast('Information Security: All trainings compliant')" class="w-full text-left bg-white rounded-2xl p-4 shadow-sm border border-[#E5DFEF] active:scale-[0.99] transition">
+              <p class="text-[15px] font-semibold text-[#6B3FA0]">Information Security</p>
+              <p class="text-[12.5px] text-[#666170] mt-1">100% compliant &bull; Tap to view status</p>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- SCREEN 4: FULL PROFILE ---
+    function getFullProfileHTML() {
+      const tabs = [
+        { id: 'dashboard', label: 'Dashboard' },
+        { id: 'personal', label: 'Personal' },
+        { id: 'official', label: 'Official' },
+        { id: 'stripes', label: 'Stripes' },
+        { id: 'financial', label: 'Financial' },
+      ];
+
+      let tabContentHTML = '';
+
+      if (currentFullTab === 'official') {
+        tabContentHTML = `
+          <div class="screen-enter">
+            <div class="bg-[#E6E3EC] px-6 py-4">
+              <p class="text-[13px] text-[#666170] mb-1">Personal Level</p>
+              <p class="text-[15px] font-semibold text-[#2E2A35]">3</p>
+            </div>
+
+            <div class="px-6 py-5 grid grid-cols-2 gap-x-5 gap-y-5 bg-[#F4F2F8]">
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">First Name</p><p class="text-[15px] font-medium text-[#2D2A32]">Harshit</p></div>
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">Last Name</p><p class="text-[15px] font-medium text-[#2D2A32]">Jain</p></div>
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">Known As</p><p class="text-[15px] font-medium text-[#2D2A32]">Harshit</p></div>
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">Date of joining</p><p class="text-[15px] font-medium text-[#2D2A32]">08 Sep 2025</p></div>
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">Job Confirmation</p><p class="text-[15px] font-medium text-[#2D2A32]">N</p></div>
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">Role</p><p class="text-[15px] font-medium text-[#2D2A32]">Systems Engineer</p></div>
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">Designation</p><p class="text-[15px] font-medium text-[#2D2A32]">Systems Engineer</p></div>
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">Stream</p><p class="text-[15px] font-medium text-[#2D2A32]">Delivery</p></div>
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">Sub Stream</p><p class="text-[15px] font-medium text-[#2D2A32]">Project Management</p></div>
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">Base Location</p><p class="text-[15px] font-medium text-[#2D2A32]">ILNOIDASEZU1</p></div>
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">Current Location</p><p class="text-[15px] font-medium text-[#2D2A32] min-h-[22px] break-all">ILNOIDASEZU1,NoidaSEZU1</p></div>
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">Unit</p><p class="text-[15px] font-medium text-[#2D2A32]">EASSAP</p></div>
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">Practice Unit(PU)</p><p class="text-[15px] font-medium text-[#2D2A32]">EASSAP</p></div>
+              <div><p class="text-[13px] text-[#6F6A78] mb-0.5">PU Head</p><p class="text-[15px] font-medium text-[#2D2A32]">Tarang Puranik</p></div>
+            </div>
+          </div>
+        `;
+      } else if (currentFullTab === 'personal') {
+        const fields = [
+          { key: 'employeeName', label: 'Employee Name', editable: true },
+          { key: 'gender', label: 'Gender', editable: true },
+          { key: 'dob', label: 'Date of Birth', editable: true },
+          { key: 'maritalStatus', label: 'Marital Status', editable: true },
+          { key: 'placeOfBirth', label: 'Place of Birth', editable: true },
+          { key: 'nationality', label: 'Nationality', editable: true },
+          { key: 'primaryCitizenship', label: 'Primary Citizenship', editable: true },
+          { key: 'citizenship2', label: 'Citizenship 2', editable: true },
+          { key: 'domicile', label: 'Domicile', editable: true },
+          { key: 'disability', label: 'Disability Record', editable: false },
+        ];
+
+        tabContentHTML = `
+          <div class="screen-enter px-4 py-4">
+            <div class="bg-[#F4F2F8] rounded-[20px] border border-[#DDD7E8] p-4">
+              <h2 class="text-[18px] font-semibold text-[#2D2A32] mb-5">Personal information</h2>
+
+              <div class="grid grid-cols-2 gap-x-4 gap-y-5">
+                ${fields.map(f => `
+                  <div class="flex items-start justify-between gap-1">
+                    <div class="min-w-0">
+                      <p class="text-[12.5px] text-[#6F6A78] mb-0.5">${f.label}</p>
+                      <p class="text-[14.5px] font-medium text-[#2D2A32] min-h-[20px] break-words">${personalInfo[f.key] || '<span class="text-gray-400 italic text-[12px]">Tap to add</span>'}</p>
+                    </div>
+                    ${f.editable ? `
+                      <button onclick="openEditField('${f.key}', '${f.label}')" class="text-[#5C5766] hover:text-[#6B3FA0] p-1 shrink-0 transition active:scale-90" aria-label="Edit ${f.label}">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 20h9"/>
+                          <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+                        </svg>
+                      </button>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="mt-8 pt-4 border-t border-[#E2DCEB]">
+                <p class="text-[12px] text-[#55505F] leading-relaxed">
+                  Note: For any technical issues please follow below path to raise an IHD.
+                </p>
+                <p class="text-[12.5px] font-medium text-[#3A3544] mt-1">
+                  IHD &rarr; IS &rarr; Harmony &rarr; Personal
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentFullTab === 'dashboard') {
+        tabContentHTML = `
+          <div class="screen-enter px-5 py-5 space-y-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100">
+              <p class="text-[12px] font-semibold text-[#6B3FA0] uppercase tracking-wide mb-2">Quarterly Snapshot</p>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-[#F6F1FC] rounded-xl p-3">
+                  <p class="text-[18px] font-bold text-[#5B2C82]">9:21</p>
+                  <p class="text-[11px] text-[#666170]">Avg Hrs</p>
+                </div>
+                <div class="bg-[#FFF4EC] rounded-xl p-3">
+                  <p class="text-[18px] font-bold text-[#F37021]">14</p>
+                  <p class="text-[11px] text-[#666170]">Leave Bal</p>
+                </div>
+                <div class="bg-[#F6F1FC] rounded-xl p-3">
+                  <p class="text-[18px] font-bold text-[#5B2C82]">100%</p>
+                  <p class="text-[11px] text-[#666170]">Billable</p>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100">
+              <h3 class="text-[15px] font-semibold text-[#2D2A32] mb-2">Active Goals (FY26-27)</h3>
+              <div class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-[12.5px] mb-1"><span>Project Delivery (BB655SAC)</span><span class="font-semibold text-[#6B3FA0]">85%</span></div>
+                  <div class="w-full h-2 bg-purple-100 rounded-full"><div class="h-2 bg-[#6B3FA0] rounded-full w-[85%]"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[12.5px] mb-1"><span>Cloud Certification</span><span class="font-semibold text-[#F37021]">60%</span></div>
+                  <div class="w-full h-2 bg-orange-100 rounded-full"><div class="h-2 bg-[#F37021] rounded-full w-[60%]"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentFullTab === 'stripes') {
+        tabContentHTML = `
+          <div class="screen-enter px-5 py-5 space-y-3.5">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100 flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-[#F2E9FC] text-[#6B3FA0] flex items-center justify-center text-xl">🏅</div>
+              <div>
+                <h3 class="text-[15px] font-semibold text-[#2D2A32]">Insta Award</h3>
+                <p class="text-[12px] text-[#666170]">Recognized for Q3 sprint excellence &bull; Oct 2026</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100 flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-[#FFF3EB] text-[#F37021] flex items-center justify-center text-xl">🚀</div>
+              <div>
+                <h3 class="text-[15px] font-semibold text-[#2D2A32]">Infosys Certified Agile Developer</h3>
+                <p class="text-[12px] text-[#666170]">Lex Certification &bull; Completed May 2026</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100 flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-[#F2E9FC] text-[#6B3FA0] flex items-center justify-center text-xl">🔒</div>
+              <div>
+                <h3 class="text-[15px] font-semibold text-[#2D2A32]">InfoSec Champion</h3>
+                <p class="text-[12px] text-[#666170]">100% compliance badge &bull; Dec 2026</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        tabContentHTML = `
+          <div class="screen-enter px-5 py-5 space-y-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <p class="text-[12px] text-[#666170]">Latest Payslip</p>
+                  <p class="text-[16px] font-bold text-[#2D2A32]">November 2026</p>
+                </div>
+                <button onclick="showToast('Downloading Nov 2026 Payslip PDF...')" class="px-3.5 py-2 rounded-xl bg-[#6B3FA0] text-white text-[12.5px] font-semibold active:scale-95 transition">
+                  Download PDF
+                </button>
+              </div>
+              <div class="border-t border-gray-100 pt-3 flex justify-between text-[13px]">
+                <span class="text-[#666170]">Tax Regime</span>
+                <span class="font-semibold text-[#2D2A32]">New Regime (FY26-27)</span>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100">
+              <h3 class="text-[15px] font-semibold text-[#2D2A32] mb-2">PF &amp; Form 16</h3>
+              <p class="text-[12.5px] text-[#666170] mb-3">Access your provident fund summary and annual tax statements securely.</p>
+              <button onclick="showToast('Opening Tax & PF Portal')" class="text-[13.5px] font-semibold text-[#6B3FA0]">View Statements &rarr;</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="screen-enter min-h-full bg-[#C7A9E6] flex flex-col">
+          <div class="relative pt-6 pb-6 px-5 overflow-hidden">
+            <div class="absolute -top-8 -right-12 w-48 h-48 bg-[#9D6ED3] rounded-full opacity-55"></div>
+
+            <div class="relative z-10 flex items-center justify-between mb-1">
+              <button onclick="navigateTo('profile')" class="p-1.5 -ml-1.5 rounded-full hover:bg-white/20 text-[#2E2A35] transition" aria-label="Back to Profile">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 12H5m0 0 7 7m-7-7 7-7"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="relative z-10 flex flex-col items-center -mt-3">
+              <div class="w-[78px] h-[78px] rounded-full bg-[#DFCCF2]/85 border-2 border-white/50 flex items-center justify-center mb-2.5">
+                <svg class="w-11 h-11 text-[#6B3FA0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8.5" r="3.5"/>
+                  <path d="M6 19c0-2.8 2.7-5 6-5s6 2.2 6 5"/>
+                </svg>
+              </div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-[17px] font-semibold text-[#2E2A35]">Harshit Jain</h1>
+                <button onclick="openSheet('badge')" class="text-[#554E61] hover:text-[#6B3FA0] p-1 rounded-md hover:bg-white/30 transition active:scale-90" aria-label="Digital Employee ID Badge">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2M19 14v2"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-1 bg-[#F4F2F8] rounded-t-[26px] overflow-hidden flex flex-col">
+            <div class="flex items-center overflow-x-auto no-scrollbar border-b border-[#E3DFEC] bg-[#F4F2F8] px-3 pt-2 shrink-0">
+              ${tabs.map(t => {
+                const isActive = t.id === currentFullTab;
+                return `
+                  <button
+                    onclick="switchFullProfileTab('${t.id}')"
+                    class="px-3.5 py-3 text-[14px] whitespace-nowrap transition relative ${
+                      isActive ? 'text-[#6B3FA0] font-semibold' : 'text-[#5A5563] font-medium hover:text-[#6B3FA0]'
+                    }"
+                  >
+                    ${t.label}
+                    ${isActive ? '<span class="absolute bottom-0 left-2 right-2 h-[2.5px] bg-[#6B3FA0] rounded-t-full"></span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex-1 overflow-y-auto no-scrollbar pb-10">
+              ${tabContentHTML}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- BOTTOM SHEETS / MODALS ---
+    function openSheet(type, extra = null) {
+      const overlay = document.getElementById('sheet-overlay');
+      const content = document.getElementById('sheet-content');
+      if (!overlay || !content) return;
+      let html = '';
+
+      if (type === 'hybridPolicy') {
+        html = `
+          <div class="p-5 overflow-y-auto no-scrollbar">
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+            <h3 class="text-[18px] font-bold text-[#2D2A32] mb-2">hello HYBRID Guidelines</h3>
+            <p class="text-[13.5px] text-[#55505F] leading-relaxed mb-4">
+              Employees in Delivery units are encouraged to work from office <strong>at least 10 days per month</strong> for seamless collaboration.
+            </p>
+            <div class="bg-[#F6F1FC] rounded-2xl p-4 space-y-2 text-[13px] text-[#4A4652] mb-5">
+              <div class="flex justify-between"><span>Base Campus</span><strong class="text-[#5B2C82]">Noida SEZ</strong></div>
+              <div class="flex justify-between"><span>Monthly Target</span><strong>10 WFO Days</strong></div>
+              <div class="flex justify-between"><span>DEC Progress</span><strong class="text-[#F37021]">5 / 10 Days</strong></div>
+            </div>
+            <button onclick="closeSheet()" class="w-full py-3 rounded-2xl bg-[#6B3FA0] text-white font-semibold text-[14.5px] active:scale-95 transition">Got it</button>
+          </div>
+        `;
+      } else if (type === 'seat') {
+        html = `
+          <div class="p-5 overflow-y-auto no-scrollbar">
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+            <h3 class="text-[18px] font-bold text-[#2D2A32] mb-1">Book / View Seat</h3>
+            <p class="text-[13px] text-[#666170] mb-4">Noida SEZ Campus &bull; Building B, Floor 4</p>
+            <div class="rounded-2xl p-4 border ${seatBooked ? 'bg-[#F5F0FC] border-[#D7C4F2]' : 'bg-gray-50 border-gray-200'} mb-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[12px] text-[#666170]">Today's Status</p>
+                  <p class="text-[16px] font-bold ${seatBooked ? 'text-[#5B2C82]' : 'text-[#555]'}">${seatBooked ? 'Seat ' + bookedSeatCode + ' Booked' : 'No seat booked'}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${seatBooked ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}">${seatBooked ? 'Confirmed' : 'Available'}</span>
+              </div>
+            </div>
+            <button onclick="seatBooked = !seatBooked; closeSheet(); showToast(seatBooked ? 'Seat B4-142 confirmed at Noida SEZ!' : 'Seat booking released');" class="w-full py-3 rounded-2xl ${seatBooked ? 'bg-[#EFEAF7] text-[#5B2C82]' : 'bg-[#6B3FA0] text-white'} font-semibold text-[14.5px] active:scale-95 transition">
+              ${seatBooked ? 'Release Seat' : 'Book Seat B4-142'}
+            </button>
+          </div>
+        `;
+      } else if (type === 'safety') {
+        html = `
+          <div class="p-5 overflow-y-auto no-scrollbar">
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+            <h3 class="text-[18px] font-bold text-[#2D2A32] mb-3">Safety Hub &amp; SOS</h3>
+            <div class="space-y-2.5 mb-5">
+              <button onclick="showToast('Connecting to Noida SEZ Security Desk...')" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-[#FFF3EB] border border-orange-200 active:scale-[0.99] transition">
+                <span class="text-[14px] font-semibold text-[#C24B0A]">Campus Security Desk (24x7)</span>
+                <span class="text-[13px] font-bold text-[#F37021]">Call</span>
+              </button>
+              <button onclick="showToast('Medical Room: Building A, Ground Floor')" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-[#F6F1FC] border border-purple-100 active:scale-[0.99] transition">
+                <span class="text-[14px] font-semibold text-[#5B2C82]">Medical Emergency Room</span>
+                <span class="text-[13px] font-semibold text-[#6B3FA0]">Locate</span>
+              </button>
+            </div>
+            <button onclick="closeSheet()" class="w-full py-2.5 rounded-2xl bg-gray-100 text-[#4A4652] font-semibold text-[14px]">Close</button>
+          </div>
+        `;
+      } else if (type === 'subsidiary') {
+        const isW = extra === 'wongdoody';
+        html = `
+          <div class="p-5 overflow-y-auto no-scrollbar">
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+            <h3 class="text-[18px] font-bold text-[#2D2A32] mb-1">${isW ? 'WONGDOODY' : 'Kaleidoscope Innovation'}</h3>
+            <p class="text-[12.5px] text-[#6B3FA0] font-medium mb-3">An Infosys company</p>
+            <p class="text-[13.5px] text-[#4A4652] leading-relaxed mb-5">
+              ${isW
+                ? 'A human experience company combining creativity, strategy, and technology to deliver meaningful digital products and brand experiences worldwide.'
+                : 'A multidisciplinary product design and engineering consultancy specializing in Medical Devices, Industrial, and Consumer Innovation.'}
+            </p>
+            <button onclick="closeSheet()" class="w-full py-3 rounded-2xl bg-[#6B3FA0] text-white font-semibold text-[14px]">Close</button>
+          </div>
+        `;
+      } else if (type === 'innovation') {
+        const item = innovationItems.find(i => i.id === extra) || innovationItems[0];
+        html = `
+          <div class="p-5 overflow-y-auto no-scrollbar">
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-1 rounded-full bg-[#F2E9FC] text-[#6B3FA0] text-[11.5px] font-semibold">${item.category}</span>
+              <span class="text-[12px] font-semibold text-[#3B3644]">${item.score} &#9733; (${item.ratings})</span>
+            </div>
+            <h3 class="text-[17px] font-bold text-[#2D2A32] mb-2">${item.title}</h3>
+            <p class="text-[13.5px] text-[#4A4652] leading-relaxed mb-5">${item.desc}</p>
+            <button onclick="closeSheet()" class="w-full py-3 rounded-2xl bg-[#6B3FA0] text-white font-semibold text-[14px]">Close</button>
+          </div>
+        `;
+      } else if (type === 'swipe') {
+        html = `
+          <div class="p-5 overflow-y-auto no-scrollbar">
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+            <h3 class="text-[18px] font-bold text-[#2D2A32] mb-1">Weekly Swipe Record</h3>
+            <p class="text-[12.5px] text-[#666170] mb-4">Noida SEZ &bull; Q3 Avg: 9:21 Hrs</p>
+            <div class="space-y-2.5 mb-5">
+              <div class="flex justify-between items-center p-3 rounded-xl bg-[#F6F1FC] text-[13px]">
+                <span class="font-medium">Fri, 18 Dec</span>
+                <span class="text-[#5B2C82] font-semibold">09:12 AM &ndash; 06:34 PM</span>
+              </div>
+              <div class="flex justify-between items-center p-3 rounded-xl bg-gray-50 text-[13px]">
+                <span class="font-medium">Thu, 17 Dec</span>
+                <span class="text-[#4A4652] font-semibold">09:05 AM &ndash; 06:28 PM</span>
+              </div>
+              <div class="flex justify-between items-center p-3 rounded-xl bg-gray-50 text-[13px]">
+                <span class="font-medium">Wed, 16 Dec</span>
+                <span class="text-[#F37021] font-semibold">WFH (Logged)</span>
+              </div>
+            </div>
+            <button onclick="closeSheet()" class="w-full py-3 rounded-2xl bg-[#6B3FA0] text-white font-semibold text-[14px]">Done</button>
+          </div>
+        `;
+      } else if (type === 'career') {
+        html = `
+          <div class="p-5 overflow-y-auto no-scrollbar">
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+            <h3 class="text-[18px] font-bold text-[#2D2A32] mb-2">Career Card Skills</h3>
+            <div class="flex flex-wrap gap-2 mb-5">
+              <span class="px-3 py-1.5 rounded-full bg-[#F2E9FC] text-[#5B2C82] text-[12.5px] font-medium">Project Management</span>
+              <span class="px-3 py-1.5 rounded-full bg-[#F2E9FC] text-[#5B2C82] text-[12.5px] font-medium">SAP / EASSAP</span>
+              <span class="px-3 py-1.5 rounded-full bg-[#FFF3EB] text-[#F37021] text-[12.5px] font-medium">Agile Delivery</span>
+              <button onclick="showToast('Skill added to Career Card')" class="px-3 py-1.5 rounded-full border border-dashed border-[#6B3FA0] text-[#6B3FA0] text-[12.5px] font-medium">+ Add Skill</button>
+            </div>
+            <button onclick="closeSheet(); showToast('Career Card saved!')" class="w-full py-3 rounded-2xl bg-[#6B3FA0] text-white font-semibold text-[14px]">Save Updates</button>
+          </div>
+        `;
+      } else if (type === 'project') {
+        html = `
+          <div class="p-5 overflow-y-auto no-scrollbar">
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+            <h3 class="text-[18px] font-bold text-[#2D2A32] mb-1">Project BB655SAC</h3>
+            <p class="text-[12.5px] text-[#6B3FA0] font-medium mb-4">100.00% Allocated &bull; Noida</p>
+            <div class="space-y-2.5 text-[13.5px] bg-[#F6F1FC] p-4 rounded-2xl mb-5">
+              <div class="flex justify-between"><span class="text-[#666170]">Start Date</span><strong>15 Jul 2026</strong></div>
+              <div class="flex justify-between"><span class="text-[#666170]">End Date</span><strong>31 Dec 2026</strong></div>
+              <div class="flex justify-between"><span class="text-[#666170]">Unit</span><strong>EASSAP</strong></div>
+              <div class="flex justify-between"><span class="text-[#666170]">PU Head</span><strong>Tarang Puranik</strong></div>
+            </div>
+            <button onclick="closeSheet()" class="w-full py-3 rounded-2xl bg-[#6B3FA0] text-white font-semibold text-[14px]">Close</button>
+          </div>
+        `;
+      } else if (type === 'badge') {
+        html = `
+          <div class="p-6 text-center overflow-y-auto no-scrollbar">
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+            <div class="bg-gradient-to-br from-[#5B2C82] to-[#8E68C8] text-white rounded-3xl p-5 shadow-lg mb-4">
+              <p class="text-[11px] uppercase tracking-widest opacity-80 mb-3">Infosys Digital ID</p>
+              <div class="w-24 h-24 mx-auto bg-white rounded-2xl p-2 flex items-center justify-center mb-3">
+                <svg class="w-full h-full text-[#2D2A32]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h2v2h-2v-2zm3 0h4v2h-4v-2zm-3 3h2v4h-2v-4zm3 2h2v2h-2v-2zm2-2h2v2h-2v-2z"/>
+                </svg>
+              </div>
+              <h3 class="text-[19px] font-bold">Harshit Jain</h3>
+              <p class="text-[13px] opacity-90">Systems Engineer &bull; Noida</p>
+              <p class="text-[11px] opacity-75 mt-1">Unit: EASSAP &bull; Level 3</p>
+            </div>
+            <button onclick="closeSheet()" class="w-full py-2.5 rounded-2xl bg-gray-100 text-[#4A4652] font-semibold text-[14px]">Close Badge</button>
+          </div>
+        `;
+      } else if (type === 'buddy') {
+        html = `
+          <div class="flex flex-col max-h-[70vh]">
+            <div class="p-4 border-b border-gray-100 flex items-center justify-between bg-[#F6F1FC]">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#6B3FA0] to-[#4A1C7C] flex items-center justify-center text-white text-xs font-bold">IB</div>
+                <div>
+                  <h3 class="text-[15px] font-bold text-[#2D2A32] leading-tight">InfyMe Buddy</h3>
+                  <p class="text-[11px] text-green-600 font-medium">Online</p>
+                </div>
+              </div>
+              <button onclick="closeSheet()" class="text-gray-500 p-1 text-lg leading-none">&times;</button>
+            </div>
+            <div id="buddy-chat-log" class="p-4 space-y-2.5 overflow-y-auto no-scrollbar max-h-[240px]">
+              ${buddyMessages.map(m => `
+                <div class="flex ${m.from === 'user' ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-[13px] ${m.from === 'user' ? 'bg-[#6B3FA0] text-white rounded-br-sm' : 'bg-[#F2EEF8] text-[#2D2A32] rounded-bl-sm'}">${m.text}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="p-3 border-t border-gray-100 flex flex-wrap gap-2 bg-white">
+              <button onclick="askBuddy('Check my leave balance')" class="px-3 py-1.5 rounded-full bg-[#F5F0FC] text-[#5B2C82] text-[12px] font-medium active:scale-95 transition">Leave balance</button>
+              <button onclick="askBuddy('Today\\'s swipe status')" class="px-3 py-1.5 rounded-full bg-[#F5F0FC] text-[#5B2C82] text-[12px] font-medium active:scale-95 transition">Swipe status</button>
+              <button onclick="askBuddy('Holiday list')" class="px-3 py-1.5 rounded-full bg-[#F5F0FC] text-[#5B2C82] text-[12px] font-medium active:scale-95 transition">Holiday list</button>
+            </div>
+          </div>
+        `;
+      } else if (type === 'notifications') {
+        html = `
+          <div class="p-5 overflow-y-auto no-scrollbar">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-[18px] font-bold text-[#2D2A32]">Notifications</h3>
+              <button onclick="notifications.forEach(n => n.read = true); updateChrome(); openSheet('notifications'); showToast('All marked as read')" class="text-[12.5px] font-semibold text-[#6B3FA0]">Mark all read</button>
+            </div>
+            <div class="space-y-2.5">
+              ${notifications.map(n => `
+                <div onclick="notifications.find(x => x.id === ${n.id}).read = true; updateChrome(); openSheet('notifications')" class="p-3.5 rounded-2xl border cursor-pointer transition ${n.read ? 'bg-gray-50 border-gray-100' : 'bg-[#F6F1FC] border-[#DCCBF5]'}">
+                  <div class="flex justify-between items-start gap-2">
+                    <p class="text-[13.5px] font-semibold text-[#2D2A32]">${n.title}</p>
+                    <span class="text-[11px] text-[#666170] shrink-0">${n.time}</span>
+                  </div>
+                  <p class="text-[12.5px] text-[#55505F] mt-1">${n.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (type === 'menu') {
+        html = `
+          <div class="p-5 overflow-y-auto no-scrollbar">
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+            <h3 class="text-[18px] font-bold text-[#2D2A32] mb-3">Quick Menu</h3>
+            <div class="space-y-1.5">
+              <button onclick="navigateTo('home')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-purple-50 text-[14.5px] font-medium">Home (hello HYBRID)</button>
+              <button onclick="navigateTo('services')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-purple-50 text-[14.5px] font-medium">Services</button>
+              <button onclick="navigateTo('profile')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-purple-50 text-[14.5px] font-medium">Profile</button>
+              <button onclick="navigateTo('fullProfile', 'official')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-purple-50 text-[14.5px] font-medium">Official Details</button>
+              <button onclick="openSheet('hybridPolicy')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-purple-50 text-[14.5px] font-medium">Hybrid Policy</button>
+              <button onclick="closeSheet(); showToast('Logged out successfully')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-red-50 text-[14.5px] font-semibold text-[#D93829]">Logout</button>
+            </div>
+          </div>
+        `;
+      } else if (type === 'apps') {
+        html = `
+          <div class="p-5 overflow-y-auto no-scrollbar">
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+            <h3 class="text-[18px] font-bold text-[#2D2A32] mb-3">All Services</h3>
+            <div class="grid grid-cols-3 gap-3">
+              ${[
+                { name: 'Book Seat', action: "openSheet('seat')" },
+                { name: 'Payslip', action: "navigateTo('fullProfile','financial')" },
+                { name: 'Swipe Log', action: "openSheet('swipe')" },
+                { name: 'Safety Hub', action: "openSheet('safety')" },
+                { name: 'ID Badge', action: "openSheet('badge')" },
+                { name: 'Career Card', action: "openSheet('career')" },
+              ].map(a => `
+                <button onclick="${a.action}" class="p-3 rounded-2xl bg-[#F4F2F8] hover:bg-[#ECE5F6] text-[12px] font-semibold text-[#4A4652] active:scale-95 transition text-center">${a.name}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (type === 'search') {
+        html = `
+          <div class="p-5 overflow-y-auto no-scrollbar">
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+            <input id="app-search-input" oninput="filterSearch(this.value)" type="text" placeholder="Search services, profile, Noida..." class="w-full px-4 py-3 rounded-2xl bg-[#F4F2F8] border border-purple-100 text-[14px] outline-none focus:ring-2 focus:ring-[#6B3FA0]" />
+            <div id="search-results" class="mt-3 space-y-1.5 text-[13.5px]"></div>
+          </div>
+        `;
+      }
+
+      content.innerHTML = html;
+      overlay.classList.remove('hidden');
+      if (type === 'search') {
+        filterSearch('');
+        setTimeout(() => document.getElementById('app-search-input')?.focus(), 100);
+      }
+    }
+
+    function openEditField(key, label) {
+      const overlay = document.getElementById('sheet-overlay');
+      const content = document.getElementById('sheet-content');
+      if (!overlay || !content) return;
+      content.innerHTML = `
+        <div class="p-5">
+          <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+          <h3 class="text-[17px] font-bold text-[#2D2A32] mb-3">Edit ${label}</h3>
+          <input id="edit-field-input" type="text" value="${personalInfo[key] || ''}" class="w-full px-4 py-3 rounded-2xl bg-[#F4F2F8] border border-purple-200 text-[14.5px] outline-none focus:ring-2 focus:ring-[#6B3FA0] mb-4" />
+          <div class="flex gap-2.5">
+            <button onclick="closeSheet()" class="flex-1 py-3 rounded-2xl bg-gray-100 text-[#4A4652] font-semibold text-[14px]">Cancel</button>
+            <button onclick="saveEditField('${key}')" class="flex-1 py-3 rounded-2xl bg-[#6B3FA0] text-white font-semibold text-[14px] active:scale-95 transition">Save</button>
+          </div>
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+      setTimeout(() => document.getElementById('edit-field-input')?.focus(), 100);
+    }
+
+    function saveEditField(key) {
+      const input = document.getElementById('edit-field-input');
+      if (!input) return;
+      personalInfo[key] = input.value.trim();
+      closeSheet();
+      renderScreen();
+      showToast('Changes submitted for approval');
+    }
+
+    function filterSearch(q) {
+      const resultsEl = document.getElementById('search-results');
+      if (!resultsEl) return;
+      const items = [
+        { label: 'Services: IERMS, Claims, Manage Sales', action: "navigateTo('services')" },
+        { label: 'Book / View Seat (Noida SEZ)', action: "openSheet('seat')" },
+        { label: 'Hybrid Policy (hello HYBRID)', action: "openSheet('hybridPolicy')" },
+        { label: 'Official Profile Details (ILNOIDASEZU1)', action: "navigateTo('fullProfile','official')" },
+        { label: 'Personal Information', action: "navigateTo('fullProfile','personal')" },
+        { label: 'Weekly Swipe Record', action: "openSheet('swipe')" },
+        { label: 'Payslip & Financial', action: "navigateTo('fullProfile','financial')" },
+        { label: 'Digital Employee ID Badge', action: "openSheet('badge')" },
+        { label: 'People: Harshit Jain (Systems Engineer)', action: "navigateTo('profile')" },
+        { label: 'People: Tarang Puranik (PU Head)', action: "navigateTo('fullProfile','official')" },
+      ];
+      const matches = items.filter(i => i.label.toLowerCase().includes(q.toLowerCase()));
+      resultsEl.innerHTML = matches.length
+        ? matches.map(m => `<button onclick="${m.action}" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-purple-50 text-[#2D2A32]">${m.label}</button>`).join('')
+        : `<p class="text-center text-gray-400 py-4 text-[13px]">No results found</p>`;
+    }
+
+    function askBuddy(prompt) {
+      buddyMessages.push({ from: 'user', text: prompt });
+      let reply = 'I am here to help!';
+      if (prompt.includes('leave')) reply = 'You have 14 Earned Leaves remaining for FY26-27.';
+      else if (prompt.includes('swipe')) reply = 'Last swipe: Fri 18 Dec, 09:12 AM to 06:34 PM at Noida SEZ.';
+      else if (prompt.includes('Holiday')) reply = 'Upcoming Holiday: Christmas Day on Fri, 25 Dec 2026.';
+      buddyMessages.push({ from: 'bot', text: reply });
+      openSheet('buddy');
+      const log = document.getElementById('buddy-chat-log');
+      if (log) log.scrollTop = log.scrollHeight;
+    }
+
+    function closeSheet() {
+      const overlay = document.getElementById('sheet-overlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    // --- MASTER RENDER ---
+    function renderScreen() {
+      const container = document.getElementById('screen-container');
+      if (!container) return;
+      if (currentScreen === 'home') container.innerHTML = getHomeHTML();
+      else if (currentScreen === 'services') container.innerHTML = getServicesHTML();
+      else if (currentScreen === 'profile') container.innerHTML = getProfileHTML();
+      else if (currentScreen === 'fullProfile') container.innerHTML = getFullProfileHTML();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderScreen();
+      updateChrome();
+    });
+  </script>
+</body>
+</html>
